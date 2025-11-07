@@ -1,0 +1,173 @@
+<?php
+include 'config/constants.php';
+include 'config/database.php';
+include 'modules/products/product-manager.php';
+
+// Initialiser la base de données
+$database = new Database();
+$db = $database->getConnection();
+$productManager = new ProductManager($db);
+
+// Récupérer les produits featured
+$featured_products = $productManager->getFeaturedProducts(8);
+$new_arrivals = $productManager->getNewArrivals(6);
+?>
+
+<?php include 'templates/header.php'; ?>
+
+<main>
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="hero-slider">
+            <div class="hero-slide active">
+                <div class="container">
+                    <div class="hero-content">
+                        <h1 class="hero-title">Bienvenue chez SERECH SHOP</h1>
+			<p class="hero-subtitle">Découvrez notre collection exclusive de chaussures et vêtements tendance</p>
+                        <a href="categorie.php?type=nouveautes" class="btn btn-hero">Découvrir</a>
+                    </div>
+                    <div class="hero-image">
+                        <img src="assets/images/hero/hero-1.jpg" alt="Collection Printemps" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories Grid -->
+    <section class="categories-section">
+        <div class="container">
+            <h2 class="section-title">Nos Catégories</h2>
+            <div class="categories-grid">
+                <a href="categorie.php?type=chaussures" class="category-card">
+                    <div class="category-image">
+                        <img src="assets/images/categories/chaussures.jpg" alt="Chaussures" />
+                    </div>
+                    <h3>Chaussures</h3>
+                </a>
+                <a href="categorie.php?type=vetements" class="category-card">
+                    <div class="category-image">
+                        <img src="assets/images/categories/vetements.jpg" alt="Vêtements" />
+                    </div>
+                    <h3>Vêtements</h3>
+                </a>
+                <a href="categorie.php?type=accessoires" class="category-card">
+                    <div class="category-image">
+                        <img src="assets/images/categories/accessoires.jpg" alt="Accessoires" />
+                    </div>
+                    <h3>Accessoires</h3>
+                </a>
+            </div>
+        </div>
+    </section>
+
+
+
+
+<!-- Section Marketing + Nouveaux Arrivages -->
+<section class="marketing-section">
+    <div class="container">
+        <div class="marketing-grid">
+            <!-- Message Marketing -->
+            <div class="marketing-content">
+                <div class="marketing-badge">Nouveauté</div>
+                <h2 class="marketing-title">Élégance & Confort Réunis</h2>
+                <p class="marketing-text">
+                    Découvrez notre collection exclusive qui allie style intemporel et confort exceptionnel.
+                    Des pièces soigneusement sélectionnées pour votre quotidien.
+                </p>
+                <div class="marketing-features">
+                    <div class="feature">
+                        <i class="fas fa-shipping-fast"></i>
+                        <span>Livraison Express 24h</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-undo"></i>
+                        <span>Retours Gratuits</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-award"></i>
+                        <span>Qualité Garantie</span>
+                    </div>
+                </div>
+                <a href="categorie.php?type=nouveautes" class="btn btn-marketing">
+                    Découvrir la Collection
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <!-- Slider Produits -->
+            <div class="products-slider-container">
+                <div class="slider-header">
+                    <h3>Nouveaux Arrivages</h3>
+                    <div class="slider-controls">
+                        <button class="slider-btn prev-btn">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <button class="slider-btn next-btn">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="products-slider">
+                    <div class="slider-track">
+                        <?php
+                        // Récupérer les nouveaux produits
+                        $new_products = $productManager->getNewArrivals(10);
+                        foreach($new_products as $product):
+                        ?>
+                            <div class="slider-item">
+                                <div class="slider-product">
+                                    <div class="product-image">
+                                        <img src="assets/images/products/<?php echo $product['image'] ?? 'placeholder.jpg'; ?>"
+                                             alt="<?php echo $product['name']; ?>">
+                                        <div class="product-badges">
+                                            <?php if($product['new_arrival']): ?>
+                                                <span class="badge badge-new">Nouveau</span>
+                                            <?php endif; ?>
+                                        </div>
+                                    </div>
+                                    <div class="product-info">
+                                        <h4><?php echo $product['name']; ?></h4>
+                                        <p class="price"><?php echo number_format($product['price'], 0, ',', ' '); ?> FCFA</p>
+                                        <a href="product.php?id=<?php echo $product['id']; ?>" class="btn-slider">
+                                            Voir le produit
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+    <!-- Featured Products -->
+    <section class="featured-section">
+        <div class="container">
+            <h2 class="section-title">Produits Populaires</h2>
+            <div class="products-grid">
+                <?php foreach($featured_products as $product): ?>
+                    <?php include 'templates/product-card.php'; ?>
+                <?php endforeach; ?>
+            </div>
+        </div>
+    </section>
+
+    <!-- Promo Banner -->
+    <section class="promo-banner">
+        <div class="container">
+            <div class="promo-content">
+                <h2>Soldes d'Été</h2>
+                <p>Jusqu'à -50% sur toute la collection</p>
+                <a href="promotions.php" class="btn btn-promo">Profiter des soldes</a>
+            </div>
+        </div>
+    </section>
+</main>
+
+<?php include 'templates/footer.php'; ?>
